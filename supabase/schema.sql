@@ -4,6 +4,7 @@ create table if not exists public.todos (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   title text not null check (char_length(title) between 1 and 500),
   is_complete boolean not null default false,
+  due_date date,
   created_at timestamptz not null default now()
 );
 

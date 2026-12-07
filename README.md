@@ -2,10 +2,15 @@
 
 Email/password login (Supabase Auth) ke saath todo app. Har user sirf apni todos dekh sakta hai (Row Level Security).
 
+**Features:** sign up / log in / log out, password bhool gaye (email link), password badalna, todo add / edit / mukammal / delete,
+due date (Aaj, Kal, Overdue), filters (Sab / Baqi / Mukammal), "Mukammal saaf karein", foran update hone wali UI, mobile aur dark mode.
+
 ## 1. Supabase setup
 1. [supabase.com](https://supabase.com) par naya project banayein.
 2. **SQL Editor** kholein, `supabase/schema.sql` ka sara code paste karke **Run** karein.
 3. **Project Settings → API Keys** se `Project URL` aur `Publishable key` copy karein.
+
+> **Pehle se table bana chuke hain?** Sirf `supabase/migrations/002_due_date.sql` chala dein (due date column + permissions).
 
 ## 2. Local par chalana
 ```bash
@@ -32,5 +37,6 @@ Is ke baghair signup ki confirmation email ka link localhost par chala jayega.
 - `lib/supabase/` — browser aur server clients
 - `app/login/` — login / signup
 - `app/auth/confirm` — email confirmation link handle karta hai
-- `app/page.tsx`, `app/actions.ts` — todos (add, done, delete)
+- `app/forgot-password`, `app/update-password` — password reset
+- `app/page.tsx`, `app/todo-app.tsx`, `app/actions.ts` — todos (add, edit, done, delete, filters, due date)
 - `supabase/schema.sql` — table + RLS policies

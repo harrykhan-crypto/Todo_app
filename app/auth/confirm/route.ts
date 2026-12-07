@@ -8,6 +8,9 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  // Only allow paths inside this app, e.g. /update-password after a reset link.
+  const nextParam = searchParams.get("next") ?? "/";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
   const supabase = await createClient();
 
@@ -25,5 +28,5 @@ export async function GET(request: NextRequest) {
       `${origin}/login?message=${encodeURIComponent("Link invalid ya expire ho gaya. Dobara try karein.")}`,
     );
   }
-  return NextResponse.redirect(`${origin}/`);
+  return NextResponse.redirect(`${origin}${type === "recovery" ? "/update-password" : next}`);
 }

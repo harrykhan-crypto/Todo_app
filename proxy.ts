@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
   const env = getSupabaseEnv();
   if (!env.ok) {
     // Settings are wrong: send everyone to /login, which shows what to fix.
-    if (path.startsWith("/login")) return response;
+    if (path.startsWith("/login") || path.startsWith("/forgot-password")) return response;
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -44,7 +44,8 @@ export async function proxy(request: NextRequest) {
     console.error("Supabase session check failed:", error);
   }
 
-  if (!user && !path.startsWith("/login") && !path.startsWith("/auth")) {
+  const isPublic = ["/login", "/auth", "/forgot-password"].some((p) => path.startsWith(p));
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     const redirect = NextResponse.redirect(url);
