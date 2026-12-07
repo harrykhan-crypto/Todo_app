@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { login, signup } from "./actions";
+import { SubmitButton } from "./submit-button";
 
 export const metadata = { title: "Login · Todos" };
 
@@ -48,18 +49,18 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </Suspense>
 
         <div className="flex gap-3">
-          <button
+          <SubmitButton
             formAction={login}
             className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
           >
             Log in
-          </button>
-          <button
+          </SubmitButton>
+          <SubmitButton
             formAction={signup}
             className="flex-1 rounded-lg border border-black/15 px-4 py-2 font-medium hover:bg-neutral-50 dark:border-white/15 dark:hover:bg-neutral-800"
           >
             Sign up
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </main>
