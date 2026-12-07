@@ -1,12 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabaseEnv } from "./lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+
+  const env = getSupabaseEnv();
+  if (!env.ok) {
+    // Settings are wrong: send everyone to /login, which shows what to fix.
+    if (path.startsWith("/login")) return response;
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    env.url,
+    env.key,
     {
       cookies: {
         getAll() {
@@ -27,9 +36,13 @@ export async function proxy(request: NextRequest) {
   );
 
   // Refreshes the session; do not put code between createServerClient and this call.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
-  const path = request.nextUrl.pathname;
+  let user = null;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    user = data?.claims ?? null;
+  } catch (error) {
+    console.error("Supabase session check failed:", error);
+  }
 
   if (!user && !path.startsWith("/login") && !path.startsWith("/auth")) {
     const url = request.nextUrl.clone();
