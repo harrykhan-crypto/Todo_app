@@ -11,6 +11,10 @@ create index if not exists todos_user_id_idx on public.todos (user_id);
 
 alter table public.todos enable row level security;
 
+-- Newer Supabase projects don't expose new tables to the API automatically.
+-- Signed-in users get table access here; the RLS policies below limit them to their own rows.
+grant select, insert, update, delete on table public.todos to authenticated;
+
 create policy "Users can read their own todos"
   on public.todos for select to authenticated
   using ((select auth.uid()) = user_id);
